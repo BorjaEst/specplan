@@ -29,5 +29,6 @@ jobs:
       - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npx --prefix skills/specplan playwright install --with-deps --only-shell chromium
       - run: node --test
-      - if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+      - name: Run standalone archive and offline browser integration
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: node --test tests/browser/specplan.mjs

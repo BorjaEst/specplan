@@ -329,7 +329,7 @@ body.no-panel #panel { transform: translateX(24px) scale(.98); opacity: 0; point
 body.resizing #panel-resize::after { background: rgba(var(--ink), .4); }
 body.resizing, body.resizing * { cursor: ew-resize !important; user-select: none; }
 body.resizing #panel, body.resizing #ask, body.resizing #flowbar { transition: none; }
-body.exported #ask, body.specplan :is(#ask, #flows-btn, .brand .mark) { display: none; }
+body.exported #ask, body.specplan :is(#ask, #flows-btn) { display: none; }
 body.specplan #legend { max-height: 65vh; overflow: auto; overflow-wrap: anywhere; }
 body.specplan #legend input { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; }
 body.specplan #legend label:focus-within { outline: 2px solid var(--ring); outline-offset: -2px; }
@@ -595,7 +595,7 @@ html.wk svg.dim .node:not(.hl) foreignObject { opacity: .28; }
 </div>
 <header>
   <div class="hl">
-    <div class="brand"><img class="mark" src="__FLOORPLAN_LOGO__" alt="Floorplan" title="Floorplan"><span id="proj-name"></span></div>
+    <div class="brand"><img class="mark" src="__FLOORPLAN_LOGO__" alt="__VIEWER_BRAND__" title="__VIEWER_BRAND__"><span id="proj-name"></span></div>
     <button class="btn icon" id="btn-up" title="Up one level (Backspace)" aria-label="Up one level" hidden><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
     <nav id="crumbs"></nav>
   </div>

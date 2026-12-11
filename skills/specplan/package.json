@@ -1,5 +1,5 @@
 {
-  "name": "specplan-engine",
+  "name": "specplan",
   "private": true,
   "engines": {
     "node": ">=18"
@@ -9,5 +9,7 @@
   },
   "devDependencies": {
     "playwright": "1.58.2"
-  }
+  },
+  "version": "0.1.0-rc.1",
+  "license": "MIT"
 }

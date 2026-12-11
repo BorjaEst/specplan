@@ -1,7 +1,7 @@
 {
-  "name": "floorplan",
+  "name": "specplan-workspace",
   "private": true,
-  "description": "Floorplan, a Claude Code plugin. No dependencies: this file only gives `npm test` a home.",
+  "description": "Development workspace for Specplan and legacy Floorplan. This file provides the repository test command.",
   "license": "MIT",
   "engines": { "node": ">=18" },
   "scripts": {

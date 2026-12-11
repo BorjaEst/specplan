@@ -5,11 +5,13 @@ import { scriptCode, scriptJson } from './page-safety.mjs';
 
 const assets = fileURLToPath(new URL('.', import.meta.url));
 const asset = (name) => path.join(assets, name);
-function dataUri(name) { return 'data:image/png;base64,' + fs.readFileSync(asset(name)).toString('base64'); }
+function dataUri(file) { return 'data:image/png;base64,' + fs.readFileSync(file).toString('base64'); }
 function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
 
 /** Assemble the shared offline viewer; callers choose the query and extension scripts. */
-export function renderViewer(graph, { queryCode, uiScripts = '' }) {
+export function renderViewer(graph, { queryCode, uiScripts = '', brand = {
+  name: 'Floorplan', logo: asset('logo.png'), favicon: asset('favicon.png'),
+} }) {
   const template = fs.readFileSync(asset('viewer.html'), 'utf8');
   // The layout engine (elkjs 0.9.3) and fonts (Inter, JetBrains Mono) are bundled in assets/vendor/ and
   // inlined, so the map makes no outside requests and works offline.
@@ -33,8 +35,9 @@ export function renderViewer(graph, { queryCode, uiScripts = '' }) {
     .replace('<!--__ELK_SCRIPT__-->', () => elkTag)
     .replace('/*__FONTS__*/', () => fontCss)
     .replace(/__FLOORPLAN_TITLE__/g, () => escapeHtml(`${graph.project.name} map`))
-    .replace(/__FLOORPLAN_LOGO__/g, () => dataUri('logo.png'))
-    .replace(/__FLOORPLAN_FAVICON__/g, () => dataUri('favicon.png'))
+    .replace(/__VIEWER_BRAND__/g, () => escapeHtml(brand.name))
+    .replace(/__FLOORPLAN_LOGO__/g, () => dataUri(brand.logo))
+    .replace(/__FLOORPLAN_FAVICON__/g, () => dataUri(brand.favicon))
     .replace('<!--__UI_EXTENSIONS__-->', () => uiScripts)
     .replace('/*__FLOORPLAN_DATA__*/null', () => data);
 }

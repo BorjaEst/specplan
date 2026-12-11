@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { readJsonFile } from '../../floorplan/scripts/lib/common.mjs';
+import { readJsonFile } from './read-json.mjs';
 
 const schema = readJsonFile(new URL('../references/contract.schema.json', import.meta.url));
 const ajv = new Ajv2020({ allErrors: true, ownProperties: true });

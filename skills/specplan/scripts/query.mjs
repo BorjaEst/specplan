@@ -1,4 +1,4 @@
-import { readJsonFile } from '../../floorplan/scripts/lib/common.mjs';
+import { readJsonFile } from './read-json.mjs';
 import { createSpecplanQuery } from './graph-query.mjs';
 import { resolveEvidence } from './sources.mjs';
 

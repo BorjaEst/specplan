@@ -18,20 +18,18 @@ Model identifiable specification objects and evidence-backed assertions. Documen
 
 For create and update, report unresolved claims outside the graph with their locators and why they were not represented. Follow the source's authority and scope; do not require file coverage or a fixed number of boards. When source code is relevant, distinguish observed behavior from intended behavior.
 
-## Run from a clean checkout
+## Run the installed skill
 
-Keep both skill directories from the repository checkout: Specplan reuses offline viewer and utility assets from Floorplan. With Node.js 18 or later and npm, install the locked runtime dependencies once from the repository root:
-
-```sh
-npm ci --prefix skills/specplan --omit=dev --ignore-scripts
-```
-
-With `PROJECT_ROOT` set to the project containing the authoring files, run:
+Use the directory containing this file as `SPECPLAN_SKILL`, and the project containing the authoring files as `PROJECT_ROOT`. The standalone distribution includes the map assets and does not need Floorplan. With Node.js 18 or later and npm, install the locked runtime dependencies once into the skill directory before it becomes read-only:
 
 ```sh
-node skills/specplan/scripts/build.mjs "$PROJECT_ROOT" --check
-node skills/specplan/scripts/build.mjs "$PROJECT_ROOT"
-node skills/specplan/scripts/query.mjs "$PROJECT_ROOT/specplan/generated/graph.json" relationships NODE_ID
+npm ci --prefix "$SPECPLAN_SKILL" --omit=dev --ignore-scripts
 ```
 
-Use the reported output directory instead of `specplan/generated` when the project overrides it. The build emits `graph.json` and an offline `index.html`; no scanner, live server, or codebase is needed. Edit the authoring files, not generated output. See the [worked lifecycle example](../../examples/specplan-library-desk/README.md) for a source revision, reconciliation, and query.
+```sh
+node "$SPECPLAN_SKILL/scripts/build.mjs" "$PROJECT_ROOT" --check
+node "$SPECPLAN_SKILL/scripts/build.mjs" "$PROJECT_ROOT"
+node "$SPECPLAN_SKILL/scripts/query.mjs" "$PROJECT_ROOT/specplan/generated/graph.json" relationships NODE_ID
+```
+
+Use the reported output directory instead of `specplan/generated` when the project overrides it. The build emits `graph.json` and an offline `index.html`; no scanner, live server, or codebase is needed. Edit the authoring files, not generated output.

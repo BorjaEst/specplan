@@ -14,7 +14,7 @@ import { REPO, SKILL } from './helpers.mjs';
 const allFiles = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => path.relative(dir, path.join(e.parentPath ?? e.path, e.name)).replace(/\\/g, '/'))
-  .filter((f) => !/^\.git\//.test(f) && !f.split('/').includes('node_modules'));
+  .filter((f) => !/^(?:\.git|dist)\//.test(f) && !f.split('/').includes('node_modules'));
 const UPDATE = 'If this is intended, update tests/supply-chain.test.mjs and docs/is-it-safe.md together.';
 const rel = (f) => path.relative(SKILL, f).replace(/\\/g, '/');
 const read = (f) => fs.readFileSync(f, 'utf8');

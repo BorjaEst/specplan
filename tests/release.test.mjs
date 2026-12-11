@@ -36,8 +36,8 @@ test('the Codex marketplace lists this plugin, from this repo', () => {
   assert.deepEqual(entry.source, { source: 'local', path: './' });
 });
 
-test('the README version badge matches plugin.json', () => {
-  assert.match(read('README.md'), new RegExp(`badge/version-${plugin.version.replaceAll('.', '\\.')}-`));
+test('the legacy Floorplan version badge matches its plugin.json', () => {
+  assert.match(read('FLOORPLAN.md'), new RegExp(`badge/version-${plugin.version.replaceAll('.', '\\.')}-`));
 });
 
 test('the changelog has an entry for this version', () => {

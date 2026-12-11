@@ -26,7 +26,7 @@ The [revised desk policy](revision/sources/desk-policy.md) replaces the original
 
 ## Build and query both versions
 
-From the repository root, follow the [clean-checkout prerequisites](../../skills/specplan/SKILL.md#run-from-a-clean-checkout), then run the following in a POSIX-compatible shell. The commands save the baseline together with its source versions before applying the revision to the working copy; the checked-in snapshots are not modified.
+From the development repository root, run `npm ci --prefix skills/specplan --omit=dev --ignore-scripts`, then use the following POSIX commands. With a [standalone install](../../docs/specplan-install.md), replace the script paths with those in your installed skill. The commands save the baseline together with its source versions before applying the revision to the working copy; the checked-in snapshots are not modified.
 
 ```sh
 DEMO_ROOT=$(mktemp -d)

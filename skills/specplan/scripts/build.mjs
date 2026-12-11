@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderViewer } from '../../floorplan/assets/render-viewer.mjs';
-import { withPolicy } from '../../floorplan/assets/page-safety.mjs';
+import { renderViewer, withPolicy } from './viewer-runtime.mjs';
 import { fingerprints, loadConfiguration, loadSpecification } from './graph.mjs';
 import { createSpecplanQuery } from './graph-query.mjs';
 import { checkOutputFiles, outputIgnoreRules, outputNames, resolveOutputDirectory } from './project-paths.mjs';
@@ -20,7 +19,8 @@ function build(root, mode) {
 
   graph.fingerprints = fingerprints(graph);
   const queryCode = createSpecplanQuery.toString();
-  const html = withPolicy(renderViewer(graph, { queryCode }), 'export');
+  const logo = new URL('../assets/logo.png', import.meta.url);
+  const html = withPolicy(renderViewer(graph, { queryCode, brand: { name: 'Specplan', logo, favicon: logo } }), 'export');
   fs.mkdirSync(output, { recursive: true });
   const staging = fs.mkdtempSync(path.join(output, '.build-'));
   try {

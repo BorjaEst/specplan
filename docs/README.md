@@ -1,5 +1,7 @@
 # Floorplan documentation
 
+For Specplan, see the [standalone installation guide](specplan-install.md) and [retrieval guide](../skills/specplan/references/retrieving-context.md). The guides below describe the legacy Floorplan skill.
+
 | Guide | What's in it |
 |---|---|
 | [Getting started](getting-started.md) | Installing, making your first map, keeping it updated, planning an app before it exists, updating and removing the plugin |

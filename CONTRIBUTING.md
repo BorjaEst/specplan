@@ -1,6 +1,12 @@
-# Contributing to Floorplan
+# Contributing to Specplan
 
 Thanks for helping. Bug reports, ideas and pull requests are all welcome.
+
+For Specplan changes, use the [standalone release and test procedure](docs/specplan-release.md). Report Specplan issues in the [fork's issue tracker](https://github.com/BorjaEst/specplan/issues), including the Specplan version, Node version, and a small non-sensitive specification graph when relevant.
+
+## Legacy Floorplan
+
+The guidance below applies to changes to the legacy Floorplan skill and its checkout plugin. For Specplan, prefer the release guide above.
 
 ## Reporting a bug
 
