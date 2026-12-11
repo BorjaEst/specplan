@@ -73,8 +73,9 @@ test('custom graph paints directed cycles and self-edges, filters and reveals ev
   const result = await page.evaluate(() => ({
     parent: window.Specplan.query.navigation('tide').parent,
     self: window.Specplan.query.relationships('south').outgoing.find((a) => a.source === a.target).id,
+    context: window.Specplan.query.selectContext(['north'], { predicates: ['followsProtocol'] }).assertions.map((a) => a.id),
   }));
-  assert.deepEqual(result, { parent: 'north', self: 'reference-check' });
+  assert.deepEqual(result, { parent: 'north', self: 'reference-check', context: ['protocol-check'] });
   assert.deepEqual(errors, []);
   assert.deepEqual(network, []);
 });

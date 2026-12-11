@@ -42,7 +42,7 @@ Different IDs can share the same source, predicate, and target. Do not deduplica
 
 1. Validate JSON shape and version with the JSON Schema. Use the appropriate definition for each input; the top-level schema accepts either input for editor validation.
 2. Check unique IDs within each collection, configured vocabulary membership, existing endpoints and parents, and acyclic parent chains. Report the input path and offending ID or field. Never silently discard an assertion.
-3. Emit a versioned `graph.json` containing the validated source graph and the resolved `vocabulary: { nodeKinds, predicates }` maps. Layout may be attached as a separate projection; it never replaces canonical endpoints or IDs. If a board visually groups multiple assertions, its drill-down retains each original ID.
+3. Emit a versioned `graph.json` containing the validated source graph, resolved `vocabulary: { nodeKinds, predicates }` maps, and representation fingerprints. Layout may be attached as a separate projection; it never replaces canonical endpoints or IDs. If a board visually groups multiple assertions, its drill-down retains each original ID.
 4. Read labels, colors and filter options from the emitted vocabulary. Missing colors use a deterministic fallback; filters use canonical IDs, not labels. The shared viewer groups visually coincident assertions by the projected source, target and predicate, then exposes each canonical assertion in the inspector. Cross-board links can appear on connectors; claims projected onto the same container are available on a more specific board or in the node inspector.
 
 Structural validation does not establish that evidence supports a claim, that endpoint roles are correct, or that a scope qualifier is sufficient. Review those against the selected vocabulary and sources. Treat all graph text as data in the viewer; evidence locators do not request that the builder fetch or execute anything.
@@ -58,14 +58,23 @@ Use the [query CLI](../scripts/query.mjs) with the generated `graph.json`, or im
 | `relationships <node-id> [predicate]` | Direct `incoming` and `outgoing` assertions, keeping original direction and evidence. Self-assertions appear in both lists. |
 | `navigation [node-id]` | Parent and child IDs. Without an ID, returns the top-level node IDs as children. |
 | `traverse <node-id> [incoming\|outgoing\|both] [predicate]` | Nodes and assertions reached by breadth-first traversal over semantic edges. Defaults to outgoing; navigation edges never participate. |
+| `context <seed-id>...` | [Bounded context selection](./retrieving-context.md), optionally with local source excerpts. |
+| `sources <project-root> <node\|assertion> <id>...` | [Local Markdown evidence resolution](./retrieving-context.md#resolve-citations) for specific records. |
+| `freshness <project-root>` | Compare the built graph with current authoring inputs and effective vocabulary. |
 
 The JavaScript form is `traverse(id, { direction, predicate, maxDepth })`. It includes the starting node, visits each node at most once, and returns each encountered assertion once even when both traversal directions are active. Unknown starting nodes return `null`.
 
+## Representation freshness
+
+The generated graph's `fingerprints` object records algorithm `version: 1` and SHA-256 digests of the authored graph and of the effective vocabulary, separately. Hashing ignores JSON whitespace and object member order, but preserves array order. Persistence settings do not change graph content and are not hashed. The authoring JSON Schema is unchanged.
+
+`freshness` checks both the project inputs and the snapshot's embedded graph/vocabulary. It reports `fresh` (exit 0), `stale` with changed inputs or mismatched snapshot contents (exit 1), or `unknown` when fingerprints or readable, structurally valid project inputs are unavailable (exit 1). The check is read-only. It does not inspect the generated HTML, hash evidence documents, or verify matches between evidence and claims. A fresh representation still has `semantic: "not-checked"`.
+
 ## Persistence and compatibility
 
-Authoring files and evidence references are separate from generated output. `persistence.outputDirectory` defaults to `specplan/generated`; resolve it relative to the project root and reject directories outside it or paths that would overwrite authoring inputs. `persistence.git` defaults to `manual` (leave repository ignore and tracking state alone). `ignore-output` means a setup operation may install a root-anchored ignore rule for the generated directory; it must not ignore the authoring files or untrack existing files. A build does not stage files or edit Git configuration.
+Authoring files and evidence references are separate from generated output. `persistence.outputDirectory` defaults to `specplan/generated`; the builder resolves it relative to the project root and rejects outside directories or paths that would overwrite authoring inputs. `persistence.git` defaults to `manual`. With `ignore-output`, `build.mjs <project-root> --ignore-rules` prints root-anchored ignore rules for the two generated files, not for the directory. In `manual` mode it prints no rules. The project can authorize applying those rules or maintain its own policy; the command does not edit `.gitignore` or change the index. Existing tracked outputs are not untracked.
 
-The Stage 2 build leaves Git untouched in both modes; installing an ignore rule is reserved for a future setup operation. Floorplan's architecture and generated graphs remain separate inputs; no implicit translation from imports or calls into semantic assertions is defined. The builders share the viewer and ELK assets, but neither accepts the other's authoring format.
+Floorplan's architecture and generated graphs remain separate inputs; no implicit translation from imports or calls into semantic assertions is defined. The builders share the viewer and ELK assets, but neither accepts the other's authoring format.
 
 ## Example
 

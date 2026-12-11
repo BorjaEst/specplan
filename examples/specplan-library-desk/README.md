@@ -49,3 +49,17 @@ node skills/specplan/scripts/query.mjs "$DEMO_ROOT/specplan/generated/graph.json
 ```
 
 Open `baseline/specplan/generated/index.html` and `specplan/generated/index.html` under the temporary project. The two `DESK-VERIFY` records have the same ID and direction but different scope and evidence. The revised relationships for `CTRL-10` include incoming `DESK-VERIFY` and outgoing `VERIFY-OWNER` and `REVIEW-METHOD`. The retired assertion lookup returns `null`; the team's navigation parent is now `null` even though the team still carries out verification.
+
+## Retrieve bounded, evidence-backed context
+
+To review which control the desk requires and how that control is verified, use both as seeds and restrict predicates to necessity and validation:
+
+```sh
+DEMO_GRAPH="$DEMO_ROOT/specplan/generated/graph.json"
+node skills/specplan/scripts/query.mjs "$DEMO_GRAPH" freshness "$DEMO_ROOT"
+node skills/specplan/scripts/query.mjs "$DEMO_GRAPH" context SVC-01 CTRL-10 \
+  --predicate requires --predicate validatedBy --direction outgoing --depth 1 \
+  --max-nodes 3 --max-assertions 2 --sources "$DEMO_ROOT"
+```
+
+The revised context returns the desk, the verification control, and the monthly sample review, with only `DESK-VERIFY` and `REVIEW-METHOD` and their staffed-handover qualifications. Its evidence spans the policy and operating procedure. The shared policy heading for the desk and its requirement appears once with two citations. The allocation relationship is deliberately outside this request; it is not missing from the graph.

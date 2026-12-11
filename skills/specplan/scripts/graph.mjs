@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -87,10 +88,51 @@ function checkReferences(graph, vocabulary, file) {
   if (issues.length) throw new Error(`${file}: referential validation failed\n${issues.join('\n')}`);
 }
 
-export function loadSpecification(root, vocabulary) {
+function readSpecification(root) {
   const file = path.join(root, 'specplan', 'specification.json');
   const graph = readInput(file);
   validateShape(graph, 'graph', file);
+  return { graph, file };
+}
+
+export function loadSpecification(root, vocabulary) {
+  const { graph, file } = readSpecification(root);
   checkReferences(graph, vocabulary, file);
   return { ...graph, vocabulary };
+}
+
+// JSON object member order has no meaning in authoring; array order remains part of the graph.
+function canonicalJson(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  return '{' + Object.keys(value).sort()
+    .map((key) => JSON.stringify(key) + ':' + canonicalJson(value[key])).join(',') + '}';
+}
+
+export function fingerprints({ version, project, nodes, assertions, vocabulary }) {
+  const hash = (value) => createHash('sha256').update(canonicalJson(value)).digest('hex');
+  return {
+    version: 1,
+    specification: hash({ version, project, nodes, assertions }),
+    vocabulary: hash(vocabulary),
+  };
+}
+
+export function graphFreshness(graph, root) {
+  if (graph.fingerprints?.version !== 1) {
+    return { status: 'unknown', reason: 'missing-or-unsupported-fingerprints', semantic: 'not-checked' };
+  }
+
+  let expected;
+  try {
+    const { vocabulary } = loadConfiguration(root);
+    const { graph: authored } = readSpecification(root);
+    expected = fingerprints({ ...authored, vocabulary });
+  } catch (error) {
+    return { status: 'unknown', reason: 'invalid-or-unavailable-inputs', detail: error.message, semantic: 'not-checked' };
+  }
+  const embedded = fingerprints(graph);
+  const changed = ['specification', 'vocabulary'].filter((key) => graph.fingerprints[key] !== expected[key]);
+  const mismatched = ['specification', 'vocabulary'].filter((key) => graph.fingerprints[key] !== embedded[key]);
+  return { status: changed.length || mismatched.length ? 'stale' : 'fresh', changed, mismatched, semantic: 'not-checked' };
 }
