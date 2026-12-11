@@ -21,7 +21,9 @@ function list(root) {
     if (!fs.existsSync(p)) continue;
     if (fs.statSync(p).isFile()) { out.push(part); continue; }
     for (const e of fs.readdirSync(p, { recursive: true, withFileTypes: true })) {
-      if (e.isFile()) out.push(path.relative(root, path.join(e.parentPath ?? e.path, e.name)).replace(/\\/g, '/'));
+      if (!e.isFile()) continue;
+      const file = path.relative(root, path.join(e.parentPath ?? e.path, e.name)).replace(/\\/g, '/');
+      if (!file.split('/').includes('node_modules')) out.push(file);
     }
   }
   return out.sort();

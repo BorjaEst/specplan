@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "project": { "name": "Water reuse specification" },
+  "nodes": [
+    { "id": "reuse", "kind": "function", "label": "Reuse process water" },
+    { "id": "filter", "kind": "entity", "label": "Fine filter", "parent": "reuse" }
+  ],
+  "assertions": [
+    {
+      "id": "wet-season-filtration",
+      "source": "reuse",
+      "predicate": "requires",
+      "target": "filter",
+      "evidence": [{ "source": "water-reuse.md", "locator": "Wet-season operation" }],
+      "qualifications": { "scope": "wet season", "status": "planned" }
+    },
+    {
+      "id": "maintenance-filtration",
+      "source": "reuse",
+      "predicate": "requires",
+      "target": "filter",
+      "evidence": [{ "source": "water-reuse.md", "locator": "Post-maintenance restart" }],
+      "qualifications": { "condition": "First restart after maintenance" }
+    }
+  ]
+}

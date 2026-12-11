@@ -1,5 +1,5 @@
 // A tripwire for what the plugin can do on someone's computer. docs/is-it-safe.md promises: no hooks, no
-// MCP servers, no dependencies or install steps, nothing downloaded or run from the internet, one outbound
+// MCP servers, no Floorplan dependencies or install steps, one outbound
 // network call (the opt-in waitlist), a fixed list of programs it runs, and vendored files that match their
 // published versions. These tests fail if any of that changes, so a change like that can't slip in unnoticed,
 // in a pull request or anywhere else. If a change is intended, update this file and docs/is-it-safe.md together.
@@ -14,7 +14,7 @@ import { REPO, SKILL } from './helpers.mjs';
 const allFiles = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => path.relative(dir, path.join(e.parentPath ?? e.path, e.name)).replace(/\\/g, '/'))
-  .filter((f) => !/^(\.git|node_modules)\//.test(f));
+  .filter((f) => !/^\.git\//.test(f) && !f.split('/').includes('node_modules'));
 const UPDATE = 'If this is intended, update tests/supply-chain.test.mjs and docs/is-it-safe.md together.';
 const rel = (f) => path.relative(SKILL, f).replace(/\\/g, '/');
 const read = (f) => fs.readFileSync(f, 'utf8');
@@ -51,11 +51,20 @@ test('the plugin is only a skill: no hooks, MCP servers or commands that run on 
   for (const p of json('.agents/plugins/marketplace.json').plugins) assert.equal(typeof p.source === 'string' ? p.source : p.source?.path, './', `Codex marketplace source. ${UPDATE}`);
 });
 
-test('nothing to install: no dependencies and no install scripts', () => {
+test('Floorplan remains dependency-free; only the separate Specplan engine has a lockfile', () => {
   const pkg = json('package.json');
   for (const k of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'bundledDependencies']) assert.equal(pkg[k], undefined, `package.json ${k}. ${UPDATE}`);
   assert.deepEqual(pkg.scripts, { test: 'node --test' }, `package.json scripts: only the tests. ${UPDATE}`);
-  assert.ok(!allFiles(REPO).some((f) => /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/.test(f)), 'no lockfile, because nothing is installed');
+  assert.deepEqual(allFiles(REPO).filter((f) => /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/.test(f)),
+    ['skills/specplan/package-lock.json']);
+  const specplan = json('skills/specplan/package.json');
+  assert.deepEqual(Object.keys(specplan.dependencies), ['ajv']);
+  assert.deepEqual(Object.keys(specplan.devDependencies), ['playwright']);
+  assert.equal(specplan.scripts, undefined);
+  const locked = json('skills/specplan/package-lock.json').packages;
+  for (const [name, version] of Object.entries({ ...specplan.dependencies, ...specplan.devDependencies })) {
+    assert.equal(locked['node_modules/' + name].version, version, `${name} must be pinned`);
+  }
 });
 
 test('the only commands pre-approved are the skill’s own scripts, and that list is fixed', () => {
@@ -129,7 +138,7 @@ test('no code is downloaded, decoded or built from text at run time', () => {
   assert.deepEqual(find(/\bimport\s*\(/).map((x) => `${x.file}:${x.line}`), [], `dynamic import. ${UPDATE}`);
   assert.deepEqual(find(/from\s+['"](?:node:)?(vm|worker_threads|inspector|wasi)['"]|new Worker\(|WebAssembly\./).map((x) => `${x.file}: ${x.text}`), [], `other ways to run code. ${UPDATE}`);
   // decoding base64: only Health reading the middle of a token it found, to tell what kind of token it is
-  assert.deepEqual(find(/\batob\(|['"]base64['"]\s*\)/).filter((x) => x.file !== 'scripts/build.mjs').map((x) => x.file), ['scripts/lib/health.mjs'], `base64 decoding. ${UPDATE}`);
+  assert.deepEqual(find(/\batob\(|['"]base64['"]\s*\)/).filter((x) => x.file !== 'assets/render-viewer.mjs').map((x) => x.file), ['scripts/lib/health.mjs'], `base64 decoding. ${UPDATE}`);
   // no long opaque strings that could hide a payload (the build inlines the logo and fonts from files)
   assert.deepEqual(find(/[A-Za-z0-9+/=]{160,}/).map((x) => `${x.file}:${x.line}`), [], 'long encoded strings');
 });

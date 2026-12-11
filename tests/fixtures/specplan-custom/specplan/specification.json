@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "project": { "name": "Shore monitoring", "summary": "How the shore stations compare their observations." },
+  "nodes": [
+    { "id": "north", "kind": "station", "label": "North station" },
+    { "id": "south", "kind": "station", "label": "South station" },
+    { "id": "tide", "kind": "protocol", "label": "Tide protocol", "parent": "north" }
+  ],
+  "assertions": [
+    {
+      "id": "winter-check",
+      "source": "north",
+      "predicate": "crossChecks",
+      "target": "south",
+      "evidence": [{ "source": "shore.md", "locator": "Winter measurements" }],
+      "qualifications": { "scope": "winter", "tolerance": { "cm": 3 }, "metadata": { "__proto__": "source field" } }
+    },
+    {
+      "id": "storm-check",
+      "source": "north",
+      "predicate": "crossChecks",
+      "target": "south",
+      "evidence": [{ "source": "shore.md", "locator": "Storm procedures" }],
+      "qualifications": { "condition": "Storm warning", "required": true }
+    },
+    {
+      "id": "reverse-check",
+      "source": "south",
+      "predicate": "crossChecks",
+      "target": "north",
+      "evidence": [{ "source": "shore.md", "locator": "Independent comparison" }]
+    },
+    {
+      "id": "reference-check",
+      "source": "south",
+      "predicate": "crossChecks",
+      "target": "south",
+      "evidence": [{ "source": "shore.md", "locator": "Repeatability" }],
+      "qualifications": { "role": "Compare against the previous shift" }
+    },
+    {
+      "id": "protocol-check",
+      "source": "north",
+      "predicate": "followsProtocol",
+      "target": "tide",
+      "evidence": [{ "source": "shore.md", "locator": "Observation protocol" }]
+    }
+  ]
+}

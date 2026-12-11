@@ -11,6 +11,8 @@ Plugins for Claude Code and Codex can run code on your computer, so it's worth a
 - **Never changes your code.** It writes only its own `floorplan/` folder and, in Claude Code and only if you say yes, a marked section of `CLAUDE.local.md`. See [What's in your project](project-files.md).
 - **No analytics or tracking.**
 
+These guarantees describe Floorplan. The separate [Specplan engine](../skills/specplan/SKILL.md) uses a lockfile-pinned AJV dependency installed explicitly for local graph validation. Floorplan does not load it, and neither build downloads packages at runtime. Specplan's browser tests also install Playwright and Chromium separately; generated Specplan maps run offline.
+
 ## Everything it does
 
 ### The network
@@ -58,7 +60,7 @@ In Claude Code, while the skill is in use, it pre-approves one kind of command: 
 
 [`tests/supply-chain.test.mjs`](../tests/supply-chain.test.mjs) runs on every push and pull request, on Linux and Windows (and weekly on macOS). It fails if a change would:
 
-- add a hook, an MCP server, a dependency or an install script;
+- add a hook, an MCP server, a Floorplan dependency or an install script;
 - send a request anywhere other than the map's own server and the waitlist;
 - start a program not in the table above, or start one through a shell;
 - use `eval`, load code at run time, or hide a long encoded string in the code;

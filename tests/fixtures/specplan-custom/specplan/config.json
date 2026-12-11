@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "nodeKinds": {
+    "station": { "label": "Monitoring station", "description": "A place where observations are taken.", "color": "#37A889" },
+    "protocol": { "label": "Observation protocol", "description": "Instructions for taking observations." }
+  },
+  "predicates": {
+    "crossChecks": { "label": "Cross-checks", "description": "A compares its results with B.", "endpoints": "Station → station", "color": "#D08630" },
+    "followsProtocol": { "label": "Follows protocol", "description": "A takes observations as prescribed by B.", "endpoints": "Station → protocol" },
+    "supersedes": { "label": "Supersedes", "description": "A replaces B.", "endpoints": "Protocol → protocol" }
+  },
+  "persistence": { "outputDirectory": "maps/shore" }
+}
