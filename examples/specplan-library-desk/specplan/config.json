@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "nodeKinds": {
+    "service": {
+      "label": "Service",
+      "description": "A function offered to library patrons."
+    },
+    "control": {
+      "label": "Control",
+      "description": "A specified rule constraining service operation."
+    },
+    "team": {
+      "label": "Team",
+      "description": "An identified group with operational responsibilities."
+    },
+    "review": {
+      "label": "Review method",
+      "description": "A defined way of checking conformance."
+    }
+  },
+  "predicates": {
+    "requires": {
+      "label": "Requires",
+      "description": "A needs B for its operation, provision or coherence.",
+      "endpoints": "Dependent resource → necessary resource",
+      "foundation": "DCMI: dcterms:requires"
+    },
+    "allocatedTo": {
+      "label": "Allocated to",
+      "description": "Responsibility for realizing some or all of A’s intent is assigned to B.",
+      "endpoints": "Allocated element → responsible realization element",
+      "foundation": "Normalized from SysML v2 allocation"
+    },
+    "validatedBy": {
+      "label": "Validated by",
+      "description": "B provides validation of A or specifies a means of validating A.",
+      "endpoints": "Validation subject → validation entity",
+      "foundation": "OSLC RM: oslc_rm:validatedBy"
+    }
+  }
+}

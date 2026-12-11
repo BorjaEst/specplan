@@ -1,6 +1,6 @@
 # Specplan graph contract v1
 
-This is the authoring and interchange contract for Specplan, not the format accepted by the current Floorplan builder. The [JSON Schema](./contract.schema.json) defines structure, the [default configuration](./default-config.json) defines the vocabulary, and the [modelling guide](./choosing-boundaries.md) explains how to extract objects and claims. None depends on a code scan.
+This is the authoring and interchange contract for Specplan, not the format accepted by the current Floorplan builder. The [JSON Schema](./contract.schema.json) defines structure, the [default configuration](./default-config.json) defines the vocabulary, and the modelling guides cover [identifying objects](./choosing-boundaries.md) and [extracting assertions](./extracting-assertions.md). None depends on a code scan.
 
 ## Authoring inputs
 
@@ -11,7 +11,7 @@ This is the authoring and interchange contract for Specplan, not the format acce
 
 Both files declare `"version": 1`. A project configuration **replaces** the bundled vocabulary rather than merging with it; copy any default entries the project intends to keep. Keys in `nodeKinds` and `predicates` are case-sensitive canonical identifiers. Labels and optional six-digit hex colors are presentation metadata; changing either does not rename a kind or predicate. Predicate descriptions define the relationship from A to B, `endpoints` describes its participant roles, and optional `foundation` records its external basis without asserting formal equivalence.
 
-The [semantic predicate baseline](../../../semantic-predicates.md) documents the sixteen default predicates, their foundations, and the distinctions between similar predicates. Endpoint semantics guide review; the engine does not infer a universal mapping from endpoint roles to configured node kinds.
+The [bundled configuration](./default-config.json) records the sixteen baseline predicates, their endpoint roles, and their foundations. Consult the project's supplemental predicate guidance when available. Endpoint semantics guide review; the engine does not infer a universal mapping from endpoint roles to configured node kinds.
 
 ## Nodes
 

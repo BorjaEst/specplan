@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "project": {
+    "name": "Library reservation desk",
+    "summary": "Pickup controls, their assigned teams, and their validation methods."
+  },
+  "nodes": [
+    {
+      "id": "SVC-01",
+      "kind": "service",
+      "label": "Holds Pickup Desk",
+      "summary": "Hands reserved items to patrons.",
+      "evidence": [
+        {
+          "source": "sources/desk-policy.md",
+          "locator": "SVC-01 — Holds Pickup Desk"
+        },
+        {
+          "source": "sources/operating-procedure.md",
+          "locator": "TEAM-01 — Circulation team"
+        }
+      ]
+    },
+    {
+      "id": "CTRL-10",
+      "kind": "control",
+      "label": "Reservation verification",
+      "parent": "SVC-01",
+      "summary": "At staffed handovers, compare the pickup reference with the reservation before releasing items.",
+      "evidence": [
+        {
+          "source": "sources/desk-policy.md",
+          "locator": "CTRL-10 — Reservation verification"
+        }
+      ]
+    },
+    {
+      "id": "CTRL-20",
+      "kind": "control",
+      "label": "Pickup receipt retention",
+      "parent": "SVC-01",
+      "summary": "Retain a record of each completed pickup.",
+      "evidence": [
+        {
+          "source": "sources/receipt-register.md",
+          "locator": "CTRL-20 — Pickup receipt retention"
+        }
+      ]
+    },
+    {
+      "id": "TEAM-01",
+      "kind": "team",
+      "label": "Circulation team",
+      "summary": "Handles patron transactions at the reservation desk.",
+      "evidence": [
+        {
+          "source": "sources/operating-procedure.md",
+          "locator": "TEAM-01 — Circulation team"
+        }
+      ]
+    },
+    {
+      "id": "CHECK-02",
+      "kind": "review",
+      "label": "Monthly sample review",
+      "parent": "SVC-01",
+      "summary": "Checks a sample of completed reservations each month.",
+      "evidence": [
+        {
+          "source": "sources/operating-procedure.md",
+          "locator": "CHECK-02 — Monthly sample review"
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "DESK-VERIFY",
+      "source": "SVC-01",
+      "predicate": "requires",
+      "target": "CTRL-10",
+      "evidence": [
+        {
+          "source": "sources/desk-policy.md",
+          "locator": "SVC-01 — Holds Pickup Desk"
+        }
+      ],
+      "qualifications": {
+        "scope": "staffed handovers"
+      }
+    },
+    {
+      "id": "VERIFY-OWNER",
+      "source": "CTRL-10",
+      "predicate": "allocatedTo",
+      "target": "TEAM-01",
+      "evidence": [
+        {
+          "source": "sources/operating-procedure.md",
+          "locator": "TEAM-01 — Circulation team"
+        }
+      ]
+    },
+    {
+      "id": "REVIEW-METHOD",
+      "source": "CTRL-10",
+      "predicate": "validatedBy",
+      "target": "CHECK-02",
+      "evidence": [
+        {
+          "source": "sources/desk-policy.md",
+          "locator": "REVIEW-METHOD — Verification of staffed handovers"
+        },
+        {
+          "source": "sources/operating-procedure.md",
+          "locator": "CHECK-02 — Monthly sample review"
+        }
+      ],
+      "qualifications": {
+        "scope": "staffed handovers"
+      }
+    }
+  ]
+}

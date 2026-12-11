@@ -1,38 +1,37 @@
 ---
 name: specplan
-description: Model a specification as a navigable graph of identifiable objects and evidence-backed assertions using a project-selected vocabulary.
+description: Create, update, validate, or query a specification graph grounded in authoritative project sources and a selected vocabulary. Use for requirements traceability, specification relationships, and maintaining an existing semantic map across source revisions.
 ---
 
 # Specplan
 
-Use Specplan to map a specification, trace a requirement to its realization or validation, or show how independently described objects relate. Specifications, standards, policies, designs and other authoritative sources can be modelled without a codebase.
+Model identifiable specification objects and evidence-backed assertions. Documents supply evidence; files and folders do not determine the graph. Use the project's `specplan/config.json` when present; it replaces the [bundled vocabulary](./references/default-config.json). Do not silently add a missing predicate or change the project's vocabulary.
 
-## Authoring workflow
+## Choose the operation
 
-1. Establish the question the graph should answer and the relevant source material. For an update, read the current graph first; retain stable IDs for unchanged objects and claims.
-2. Read the [schema](./references/schema.md). Use the project's configuration if present; otherwise use the [default vocabulary](./references/default-config.json). Do not use a default predicate that a project profile has removed.
-3. Identify objects and their definitions using [choosing boundaries](./references/choosing-boundaries.md). Give them stable IDs and use navigation parents only to make browsing easier.
-4. Record assertions with canonical direction, evidence locators and material qualifications. Use [writing descriptions](./references/writing-descriptions.md) for node and assertion prose. Report unsupported or ambiguous claims rather than inventing a predicate, endpoint or source.
-5. Run the Specplan build with `--check` to validate structure and references. Check the meaning of each assertion against the vocabulary and source. Report what is unresolved or outside scope, and distinguish coverage of the selected sources from coverage of the entire project.
-6. Build the map and report the output location. Use the query tool when the reader needs exact assertion records rather than the visual projection.
+| Operation | Procedure |
+| --- | --- |
+| **Create** | Identify the reader's question and which source versions govern it. Use [choosing boundaries](./references/choosing-boundaries.md) to identify objects and assign stable IDs, [extracting assertions](./references/extracting-assertions.md) to record claims, and [writing descriptions](./references/writing-descriptions.md) for prose. Author `specplan/specification.json` against the [v1 contract](./references/schema.md). If a graph already exists, reconcile it instead of overwriting it. Validate, then build. |
+| **Update** | Read the graph, selected vocabulary, and available source revisions. Follow [maintaining graphs](./references/maintaining-graphs.md) to edit the existing authoring graph and preserve identities. Validate the affected claims and dependencies on changed objects, then rebuild. Report identity-preserving edits, additions, removals, navigation changes, and unresolved items separately. |
+| **Validate** | Run the builder with `--check` for JSON structure and graph integrity. Separately perform [semantic review](./references/extracting-assertions.md#semantic-review) against the authoritative sources; report what passed, what was not verified, and which claims lack support. Do not repair authoring files on a validation-only request. |
+| **Query** | Use the [query CLI](./references/schema.md#querying-a-built-graph) for exact records, predicate filtering, or traversal. Check that both the authoring graph and built snapshot reflect the requested source revision. Rebuilding cannot reconcile stale authoring data. On a read-only request, use current authored JSON if the build is stale or report the snapshot limitation without writing files. Query navigation separately from assertions; return canonical IDs, evidence, and material qualifications. An absent edge is not a denial, and a traversal is not a new claim. |
 
-Do not require a fixed number of boards, a file-coverage threshold, or software health checks. If code is available, treat it as an optional source and distinguish observed behavior from intended behavior. Specplan does not require the Floorplan scanner.
+For create and update, report unresolved claims outside the graph with their locators and why they were not represented. Follow the source's authority and scope; do not require file coverage or a fixed number of boards. When source code is relevant, distinguish observed behavior from intended behavior.
 
-## Build and query
+## Run from a clean checkout
 
-From the Specplan repository, install the engine dependency once (Node 18 or later):
+Keep both skill directories from the repository checkout: Specplan reuses offline viewer and utility assets from Floorplan. With Node.js 18 or later and npm, install the locked runtime dependencies once from the repository root:
 
 ```sh
 npm ci --prefix skills/specplan --omit=dev --ignore-scripts
 ```
 
-For each project, pass its root to the [builder](./scripts/build.mjs). Omit the root to use the current directory. These two examples each contain a project-relative `specplan/specification.json`:
+With `PROJECT_ROOT` set to the project containing the authoring files, run:
 
 ```sh
-node skills/specplan/scripts/build.mjs tests/fixtures/specplan-default --check
-node skills/specplan/scripts/build.mjs tests/fixtures/specplan-default
-node skills/specplan/scripts/build.mjs tests/fixtures/specplan-custom
-node skills/specplan/scripts/query.mjs tests/fixtures/specplan-custom/maps/shore/graph.json relationships north crossChecks
+node skills/specplan/scripts/build.mjs "$PROJECT_ROOT" --check
+node skills/specplan/scripts/build.mjs "$PROJECT_ROOT"
+node skills/specplan/scripts/query.mjs "$PROJECT_ROOT/specplan/generated/graph.json" relationships NODE_ID
 ```
 
-Open the generated `index.html` in a browser. The default example writes to `specplan/generated/`; the shore monitoring example uses its own vocabulary and writes to `maps/shore/`. Use the predicate menu to filter the canvas and select an edge to inspect the individual assertions it represents. The page works offline and does not include Floorplan's AI, software health, or server panels. See the [query contract](./references/schema.md#querying-a-built-graph) for lookup and traversal operations.
+Use the reported output directory instead of `specplan/generated` when the project overrides it. The build emits `graph.json` and an offline `index.html`; no scanner, live server, or codebase is needed. Edit the authoring files, not generated output. See the [worked lifecycle example](../../examples/specplan-library-desk/README.md) for a source revision, reconciliation, and query.
