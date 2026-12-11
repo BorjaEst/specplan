@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "nodeKinds": {
+    "entity": {
+      "label": "Entity",
+      "description": "An independently identified object, role, or concept."
+    },
+    "class": {
+      "label": "Class",
+      "description": "A category whose instances share a definition."
+    },
+    "function": {
+      "label": "Function",
+      "description": "An operation or behavior specified independently of execution."
+    },
+    "requirement": {
+      "label": "Requirement",
+      "description": "A stated need or obligation."
+    },
+    "artifact": {
+      "label": "Artifact",
+      "description": "An identifiable document, result, or realization."
+    }
+  },
+  "predicates": {
+    "type": {
+      "label": "Type",
+      "description": "A is an instance of class B.",
+      "endpoints": "Resource → class",
+      "foundation": "RDF/RDFS: rdf:type"
+    },
+    "subClassOf": {
+      "label": "Subclass of",
+      "description": "Membership in class A entails membership in class B.",
+      "endpoints": "Class → class",
+      "foundation": "RDFS: rdfs:subClassOf"
+    },
+    "isPartOf": {
+      "label": "Is part of",
+      "description": "A is a physical or logical constituent of B.",
+      "endpoints": "Constituent → containing resource",
+      "foundation": "DCMI: dcterms:isPartOf"
+    },
+    "requires": {
+      "label": "Requires",
+      "description": "A needs B for its operation, provision or coherence.",
+      "endpoints": "Dependent resource → necessary resource",
+      "foundation": "DCMI: dcterms:requires"
+    },
+    "uses": {
+      "label": "Uses",
+      "description": "A employs B.",
+      "endpoints": "Utilizing entity → utilized entity",
+      "foundation": "OSLC RM: oslc_rm:uses"
+    },
+    "constrainedBy": {
+      "label": "Constrained by",
+      "description": "B imposes a constraint on A.",
+      "endpoints": "Constrained entity → constraining entity",
+      "foundation": "OSLC RM: oslc_rm:constrainedBy"
+    },
+    "hasInput": {
+      "label": "Has input",
+      "description": "B is a declared input of A.",
+      "endpoints": "Function or operation → input declaration",
+      "foundation": "Normalized from IDEF0 and SSN"
+    },
+    "hasOutput": {
+      "label": "Has output",
+      "description": "B is a declared output of A.",
+      "endpoints": "Function or operation → output declaration",
+      "foundation": "Normalized from IDEF0 and SSN"
+    },
+    "allocatedTo": {
+      "label": "Allocated to",
+      "description": "Responsibility for realizing some or all of A’s intent is assigned to B.",
+      "endpoints": "Allocated element → responsible realization element",
+      "foundation": "Normalized from SysML v2 allocation"
+    },
+    "references": {
+      "label": "References",
+      "description": "A explicitly refers to B.",
+      "endpoints": "Referring resource → referenced resource",
+      "foundation": "DCMI: dcterms:references"
+    },
+    "isDefinedBy": {
+      "label": "Is defined by",
+      "description": "B provides a definition of A.",
+      "endpoints": "Defined resource → defining resource",
+      "foundation": "RDFS: rdfs:isDefinedBy"
+    },
+    "implementedBy": {
+      "label": "Implemented by",
+      "description": "B constitutes a necessary or desirable aspect of an implementation of A.",
+      "endpoints": "Specified entity → implementation element",
+      "foundation": "OSLC RM: oslc_rm:implementedBy"
+    },
+    "satisfiedBy": {
+      "label": "Satisfied by",
+      "description": "B fulfills A.",
+      "endpoints": "Entity expressing a need → satisfying entity",
+      "foundation": "OSLC RM: oslc_rm:satisfiedBy"
+    },
+    "validatedBy": {
+      "label": "Validated by",
+      "description": "B provides validation of A or specifies a means of validating A.",
+      "endpoints": "Validation subject → validation entity",
+      "foundation": "OSLC RM: oslc_rm:validatedBy"
+    },
+    "wasDerivedFrom": {
+      "label": "Was derived from",
+      "description": "A originated through a derivation involving B.",
+      "endpoints": "Derived entity → source entity",
+      "foundation": "PROV-O: prov:wasDerivedFrom"
+    },
+    "wasInfluencedBy": {
+      "label": "Was influenced by",
+      "description": "B contributed to the character, development or behavior of A.",
+      "endpoints": "Influenced entity, activity or agent → influencing entity, activity or agent",
+      "foundation": "PROV-O: prov:wasInfluencedBy"
+    }
+  }
+}

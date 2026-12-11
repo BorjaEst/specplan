@@ -1,0 +1,87 @@
+# Specplan graph contract v1
+
+This is the authoring and interchange contract for Specplan, not the format accepted by the current Floorplan builder. The [JSON Schema](./contract.schema.json) defines structure, the [default configuration](./default-config.json) defines the vocabulary, and the [modelling guide](./choosing-boundaries.md) explains how to extract objects and claims. None depends on a code scan.
+
+## Authoring inputs
+
+| Project-relative path | Purpose |
+| --- | --- |
+| `specplan/specification.json` | Authoritative project name, nodes and assertions. Validate against `#/$defs/graph`. |
+| `specplan/config.json` | Optional project vocabulary and persistence settings. Validate against `#/$defs/config`. When absent, use the bundled defaults. |
+
+Both files declare `"version": 1`. A project configuration **replaces** the bundled vocabulary rather than merging with it; copy any default entries the project intends to keep. Keys in `nodeKinds` and `predicates` are case-sensitive canonical identifiers. Labels and optional six-digit hex colors are presentation metadata; changing either does not rename a kind or predicate. Predicate descriptions define the relationship from A to B, `endpoints` describes its participant roles, and optional `foundation` records its external basis without asserting formal equivalence.
+
+The [semantic predicate baseline](../../../semantic-predicates.md) documents the sixteen default predicates, their foundations, and the distinctions between similar predicates. Endpoint semantics guide review; the engine does not infer a universal mapping from endpoint roles to configured node kinds.
+
+## Nodes
+
+| Field | Role |
+| --- | --- |
+| `id`, `kind`, `label` | Stable node identifier, configured kind, and display name. |
+| `parent` | Optional existing node ID used only for board navigation. No parent means a top-level item. |
+| `summary`, `details` | Optional short description and longer context. |
+| `evidence` | Optional source locators supporting identification or definition of the node. |
+
+IDs are case-sensitive, need not match labels, and must not encode mutable board placement. Several top-level nodes are allowed. Navigation parents form a forest: a node has at most one parent, and parent chains cannot loop. Reparenting changes presentation only; use an explicit `isPartOf` assertion when a source establishes composition.
+
+## Assertions
+
+| Field | Role |
+| --- | --- |
+| `id` | Stable assertion identifier, unique among assertions independently of node IDs. |
+| `source`, `predicate`, `target` | Existing node ID, configured canonical predicate, existing node ID, in that direction. |
+| `evidence` | One or more `{ "source": "…", "locator": "…" }` records. Here `source` is a document path, URL or citation key, not the assertion's source node. `locator` identifies the relevant section, clause, table row, or similar anchor. |
+| `description` | Optional explanation that adds to the predicate definition. |
+| `qualifications` | Optional nonempty object of project-defined JSON values. Preserve values verbatim, including unknown keys. |
+
+Use qualifications such as `scope`, `condition`, `modality`, `status`, or `role` when needed. For example, a project may use `"modality": "optional"` or `"status": "planned"`. Treat missing qualifications as unspecified, not as evidence of completion or validation success. Projects should document the meaning and values of any qualification keys they rely on.
+
+Different IDs can share the same source, predicate, and target. Do not deduplicate by triple, rewrite a predicate to its display label, materialize inverse edges, or compute inferred closure by default. Allow semantic cycles and self-assertions when supported by the vocabulary and source; they are independent of navigation cycles, which are invalid. Equivalent claims may share a single authored assertion with multiple evidence locators; the builder never decides equivalence itself.
+
+## Validation and consumers
+
+1. Validate JSON shape and version with the JSON Schema. Use the appropriate definition for each input; the top-level schema accepts either input for editor validation.
+2. Check unique IDs within each collection, configured vocabulary membership, existing endpoints and parents, and acyclic parent chains. Report the input path and offending ID or field. Never silently discard an assertion.
+3. Emit a versioned `graph.json` containing the validated source graph and the resolved `vocabulary: { nodeKinds, predicates }` maps. Layout may be attached as a separate projection; it never replaces canonical endpoints or IDs. If a board visually groups multiple assertions, its drill-down retains each original ID.
+4. Read labels, colors and filter options from the emitted vocabulary. Missing colors use a deterministic fallback; filters use canonical IDs, not labels. Query results expose full assertions in `incoming` and `outgoing`, keeping their original direction and evidence. A self-assertion appears in both lists; navigation parent information is returned separately.
+
+Structural validation does not establish that evidence supports a claim, that endpoint roles are correct, or that a scope qualifier is sufficient. Review those against the selected vocabulary and sources. Treat all graph text as data in the viewer; evidence locators do not request that the builder fetch or execute anything.
+
+## Persistence and compatibility
+
+Authoring files and evidence references are separate from generated output. `persistence.outputDirectory` defaults to `specplan/generated`; resolve it relative to the project root and reject directories outside it or paths that would overwrite authoring inputs. `persistence.git` defaults to `manual` (leave repository ignore and tracking state alone). `ignore-output` means a setup operation may install a root-anchored ignore rule for the generated directory; it must not ignore the authoring files or untrack existing files. A build does not stage files or edit Git configuration.
+
+Floorplan's architecture and generated graphs remain separate inputs; no implicit translation from imports or calls into semantic assertions is defined. A future adapter can propose objects and evidence, but source-only projects must work without it. Preserve the existing Floorplan entry points until the packaging/migration stage.
+
+## Example
+
+```json
+{
+  "version": 1,
+  "project": { "name": "Water reuse specification" },
+  "nodes": [
+    { "id": "reuse", "kind": "function", "label": "Reuse process water" },
+    { "id": "filter", "kind": "entity", "label": "Fine filter", "parent": "reuse" }
+  ],
+  "assertions": [
+    {
+      "id": "wet-season-filtration",
+      "source": "reuse",
+      "predicate": "requires",
+      "target": "filter",
+      "evidence": [{ "source": "water-reuse.md", "locator": "Wet-season operation" }],
+      "qualifications": { "scope": "wet season", "status": "planned" }
+    },
+    {
+      "id": "maintenance-filtration",
+      "source": "reuse",
+      "predicate": "requires",
+      "target": "filter",
+      "evidence": [{ "source": "water-reuse.md", "locator": "Post-maintenance restart" }],
+      "qualifications": { "condition": "First restart after maintenance" }
+    }
+  ]
+}
+```
+
+The two records are independent claims. The navigation parent does not assert that the filter is a constituent of the reuse function.
